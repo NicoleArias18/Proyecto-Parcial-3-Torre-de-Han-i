@@ -42,12 +42,23 @@ CONFIGURACION_NIVELES = {
 }
 
 # Devuelve toda la información necesaria para iniciar un nivel
-def obtener_datos_nivel(nivel: int) -> dict:
+DISCOS_INICIALES = (2, 3, 4)
+
+
+def obtener_datos_nivel(nivel: int, discos_iniciales: int = 3) -> dict:
     if nivel not in CONFIGURACION_NIVELES:
         raise ValueError(f"El nivel {nivel} no existe")
 
     datos = CONFIGURACION_NIVELES[nivel].copy()
+    if discos_iniciales not in DISCOS_INICIALES:
+        raise ValueError("Elige entre 2 y 4 discos iniciales.")
+
+    # Conserva el margen original de cada capítulo al cambiar la dificultad.
+    minimo_base = calcular_minimo_teorico(datos["num_discos"])
+    datos["num_discos"] += discos_iniciales - 3
     datos["minimo_teorico"] = calcular_minimo_teorico(datos["num_discos"])
+    if datos["limite_movimientos"] is not None:
+        datos["limite_movimientos"] += datos["minimo_teorico"] - minimo_base
     return datos
 
 # Devuelve el numero del siguiente nivel si aun quedan niveles

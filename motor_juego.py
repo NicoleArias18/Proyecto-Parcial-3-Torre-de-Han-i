@@ -5,8 +5,12 @@ import pila
 class JuegoHanoi:
     # Inicializa las 3 torres, carga los discos en la primera y configura los limites
     def __init__(self, num_discos, limite_movimientos=None):
+        if num_discos < 1:
+            raise ValueError("El numero de discos debe ser al menos 1")
+
         self.num_discos = num_discos
         self.movimientos_realizados = 0
+        self.limite_movimientos = limite_movimientos  # Se guarda para reiniciar el mismo nivel
         self.movimientos_restantes = limite_movimientos  # Si es None, el nivel tiene paso libre
         
         # Creamos las 3 torres usando los modulo utilizados en clase
@@ -22,6 +26,16 @@ class JuegoHanoi:
 
     # Valida y ejecuta el movimiento de un disco entre dos torres
     def mover_disco(self, origen, destino):
+        # Aceptamos 1 o "1" para que el main no falle por el tipo de dato
+        origen = str(origen)
+        destino = str(destino)
+
+        # 0. Si la partida ya termino, no se permiten mas movimientos
+        if self.verificar_victoria():
+            return False, "La partida ya termino: todos los discos estan en la torre destino."
+        if self.verificar_derrota():
+            return False, "La partida ya termino: se agotaron los movimientos."
+
         # 1. Validar que las torres ingresadas existan ("1", "2" o "3")
         if origen not in self.torres or destino not in self.torres:
             return False, "Error: Debes elegir torres validas (1, 2 o 3)."
@@ -65,8 +79,19 @@ class JuegoHanoi:
             return False  # En Nivel 1 (paso libre) nunca pierdes por movimientos
         return self.movimientos_restantes <= 0 and not self.verificar_victoria()
 
+    # Devuelve el estado actual de la partida
+    def estado_partida(self):
+        if self.verificar_victoria():
+            return "victoria"
+        if self.verificar_derrota():
+            return "derrota"
+        return "jugando"
+
     # Reinicia el tablero al estado inicial del nivel
     def reiniciar_partida(self, limite_movimientos=None):
+        # Si no se pasa un limite nuevo, se reutiliza el original del nivel
+        if limite_movimientos is None:
+            limite_movimientos = self.limite_movimientos
         self.__init__(self.num_discos, limite_movimientos)
 
 
