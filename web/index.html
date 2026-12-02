@@ -13,6 +13,24 @@
   <script defer src="/js/juego.js"></script>
 </head>
 <body>
+  <div id="pantalla-carga" class="pantalla-carga" role="status" aria-label="Cargando Pilares del Reino">
+    <div class="carga-fondo" aria-hidden="true"></div>
+    <div class="carga-caja">
+      <div class="carga-portada">
+        <img src="/img/pixel/historia_00_reino.png" alt="" draggable="false">
+        <span class="carga-etiqueta">Torre de Hanói</span>
+      </div>
+      <h2 class="carga-titulo">Pilares del Reino</h2>
+      <div class="carga-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progreso de carga">
+        <div id="carga-relleno" class="carga-relleno"></div>
+      </div>
+      <div class="carga-meta">
+        <span id="carga-estado">Cargando recursos…</span>
+        <strong id="carga-porcentaje">0%</strong>
+      </div>
+    </div>
+    <p class="carga-pie">Pilares del Reino · Edición Web</p>
+  </div>
   <main id="app"><p class="cargando">Abriendo el reino…</p></main>
   <dialog id="ventana" aria-labelledby="titulo-ventana"></dialog>
   <div id="anuncio" class="sr-only" role="status" aria-live="polite"></div>

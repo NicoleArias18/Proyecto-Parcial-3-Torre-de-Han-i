@@ -264,4 +264,83 @@ app.addEventListener("click",e=>{
     origenTeclado=id;t.setAttribute("aria-pressed","true");aviso("Disco seleccionado. Elige la torre donde quieres soltarlo.");
   } else aviso("La torre está vacía. Elige una que tenga discos.",true);
 });
-pedir("estado");
+function precargarImagen(ruta) {
+  return new Promise(resolver => {
+    const img = new Image();
+    img.onload = img.onerror = resolver;
+    img.src = ruta;
+  });
+}
+
+async function iniciarJuego() {
+  const pantalla = document.querySelector("#pantalla-carga");
+  if (!pantalla) {
+    await pedir("estado");
+    return;
+  }
+  const relleno = document.querySelector("#carga-relleno");
+  const textoPorcentaje = document.querySelector("#carga-porcentaje");
+  const textoEstado = document.querySelector("#carga-estado");
+  const barra = pantalla.querySelector(".carga-barra");
+  const recursos = [
+    "/img/pixel/mapa.png",
+    "/img/viajera.png",
+    "/img/pixel/historia_00_reino.png",
+    "/img/pixel/santuario.png",
+    "/img/pixel/fondo_minas.png",
+    "/img/pixel/fondo_ciudad.png",
+    "/img/pixel/fondo_ruinas.png",
+    "/img/pixel/fondo_final.png",
+  ];
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const inicio = performance.now();
+  const duracionMinima = reducido ? 0 : 850;
+  let completados = 0;
+  const total = recursos.length + 2; // Imágenes + fuente + estado inicial
+  let progresoVisual = 0;
+
+  const marcar = (mensaje) => {
+    completados++;
+    if (mensaje) textoEstado.textContent = mensaje;
+  };
+  const actualizarBarra = (valor) => {
+    const pct = Math.min(100, Math.max(0, Math.round(valor)));
+    relleno.style.width = pct + "%";
+    textoPorcentaje.textContent = pct + "%";
+    barra.setAttribute("aria-valuenow", String(pct));
+  };
+
+  let animando = true;
+  const animar = () => {
+    if (!animando) return;
+    const limiteTiempo = duracionMinima ? Math.min(1, (performance.now() - inicio) / duracionMinima) : 1;
+    const objetivo = Math.min(100, (completados / total) * 100, limiteTiempo * 100);
+    progresoVisual += (objetivo - progresoVisual) * 0.25;
+    if (objetivo - progresoVisual < 0.4) progresoVisual = objetivo;
+    actualizarBarra(progresoVisual);
+    requestAnimationFrame(animar);
+  };
+  requestAnimationFrame(animar);
+
+  const esperaFuente = (document.fonts ? document.fonts.ready : Promise.resolve())
+    .catch(() => {})
+    .then(() => marcar("Preparando tipografía…"));
+  const esperaEstado = pedir("estado").then(() => marcar("Sincronizando campaña…"));
+  const esperasImagenes = recursos.map(ruta =>
+    precargarImagen(ruta).then(() => marcar("Cargando escenarios…"))
+  );
+
+  await Promise.all([esperaFuente, esperaEstado, ...esperasImagenes]);
+  const restante = duracionMinima - (performance.now() - inicio);
+  if (restante > 0) await new Promise(r => setTimeout(r, restante));
+
+  animando = false;
+  actualizarBarra(100);
+  textoEstado.textContent = estado ? "¡Reino listo!" : "Sin conexión con el servidor";
+  await new Promise(r => setTimeout(r, reducido ? 0 : 180));
+  pantalla.classList.add("lista");
+  pantalla.setAttribute("aria-hidden", "true");
+  setTimeout(() => pantalla.remove(), 450);
+}
+
+iniciarJuego();

@@ -55,7 +55,8 @@ def obtener_datos_nivel(nivel: int, discos_iniciales: int = 3) -> dict:
 
     # Conserva el margen original de cada capítulo al cambiar la dificultad.
     minimo_base = calcular_minimo_teorico(datos["num_discos"])
-    datos["num_discos"] += discos_iniciales - 3
+    discos_base_nivel_1 = CONFIGURACION_NIVELES[1]["num_discos"]
+    datos["num_discos"] += discos_iniciales - discos_base_nivel_1
     datos["minimo_teorico"] = calcular_minimo_teorico(datos["num_discos"])
     if datos["limite_movimientos"] is not None:
         datos["limite_movimientos"] += datos["minimo_teorico"] - minimo_base
