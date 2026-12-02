@@ -1,0 +1,1 @@
+# El juego usa solo la biblioteca estándar. Este archivo le indica a Render que es un servicio Python.

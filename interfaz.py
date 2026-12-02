@@ -178,24 +178,33 @@ class ServidorLocal(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
 
 
-def crear_servidor(puerto=PUERTO):
-    servidor = ServidorLocal(("127.0.0.1", puerto), Manejador)
+def crear_servidor(puerto=None, host=None):
+    # Render inyecta PORT y exige escuchar en todas las interfaces.
+    publico = "PORT" in os.environ
+    if puerto is None:
+        puerto = int(os.environ.get("PORT", PUERTO))
+    if host is None:
+        host = "0.0.0.0" if publico else "127.0.0.1"
+    servidor = ServidorLocal((host, puerto), Manejador)
     servidor.sesion = Sesion()
     servidor.candado = Lock()
     return servidor
 
 
 def iniciar():
+    publico = "PORT" in os.environ
     try:
         servidor = crear_servidor()
     except OSError as error:
-        if error.errno != errno.EADDRINUSE:
+        if publico or error.errno != errno.EADDRINUSE:
             raise
         servidor = crear_servidor(0)
     with servidor:
-        url = f"http://127.0.0.1:{servidor.server_port}/"
+        visible = "0.0.0.0" if publico else "127.0.0.1"
+        url = f"http://{visible}:{servidor.server_port}/"
         print(f"Pilares del Reino en {url}  (Ctrl+C para cerrar)")
-        webbrowser.open(url)
+        if not publico:
+            webbrowser.open(f"http://127.0.0.1:{servidor.server_port}/")
         try:
             servidor.serve_forever()
         except KeyboardInterrupt:
