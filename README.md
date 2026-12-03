@@ -58,20 +58,17 @@ python -m unittest -v
 
 | Prueba en el navegador | Resultado observado |
 | --- | --- |
-| [Mapa inicial](evidencias/00-mapa.png) | Solo el bosque está disponible. |
-| [Primer diálogo](evidencias/00-conversacion.png) | La viajera encuentra el reino antes de despertar a Ladrillo. |
-| [Inicio](evidencias/01-bosque.png) | Tres discos en origen, cero movimientos y mínimo de siete. |
-| [Arrastre válido](evidencias/02-movimiento-valido.png) | El disco 1 pasa de Origen a Destino. El contador sube a uno. |
-| [Arrastre inválido](evidencias/03-movimiento-invalido.png) | Se intenta colocar el disco 2 sobre el 1. El mensaje explica el rechazo y el contador sigue en uno. |
-| [Reinicio](evidencias/04-reinicio.png) | Los tres discos vuelven al origen y el contador vuelve a cero. |
-| [Victoria](evidencias/05-victoria.png) | Los tres discos llegan al destino en siete movimientos. |
-| [Continuación](evidencias/06-minas.png) | Tras volver al mapa y continuar la historia se abre Minas de Cristal con cuatro discos y veinte movimientos disponibles. |
-| [Derrota](evidencias/07-derrota.png) | Se agota el límite de las minas. «Continuar» permite intentarlo de nuevo. |
-| [Vista móvil](evidencias/08-vista-movil.png) | Las tres torres caben en una pantalla de 390 píxeles de ancho. |
+| [Mapa inicial](evidencias/mapa-00.png) | Solo el bosque está disponible. |
+| [Primer diálogo](evidencias/Inicio%2000.png) | La viajera encuentra el reino antes de despertar a Ladrillo. |
+| [Inicio](evidencias/bosque-01.png) | Tres discos en origen, cero movimientos y movimientos ilimitados. |
+| [Arrastre válido](evidencias/movimiento-valido-02.png) | El disco 1 pasa de Origen a Destino. El contador sube a uno. |
+| [Arrastre inválido](evidencias/movimiento-imvalido-03.png ) | Se intenta colocar el disco 2 sobre el 1. El mensaje explica el rechazo y el contador sigue en uno. |
+| [Reinicio](evidencias/reinicio-04.png) | Los tres discos vuelven al origen y el contador vuelve a cero. |
+| [Victoria](evidencias/victoria-05.png) | Los tres discos llegan al destino con éxito. |
+| [Continuación](evidencias/minas-06.png) | Tras volver al mapa y continuar la historia se abre Minas de Cristal con cuatro discos y veinte movimientos disponibles. |
+| [Derrota](evidencias/derrota-07.png) | Se agota el límite de las minas. «Continuar» permite intentarlo de nuevo. |
+| [Vista móvil](evidencias/vista-movil-08.jpeg) | Las tres torres caben en una pantalla de 390 píxeles de ancho. |
 
-## Guía para la defensa
-
-Un integrante puede mostrar cómo se guarda una torre en una pila. Otro puede seguir un movimiento válido y otro inválido por el motor. El tercero puede explicar el mínimo teórico y las condiciones de victoria y derrota. El cuarto puede demostrar el arrastre, la progresión y los diálogos. El quinto puede ejecutar las pruebas y comparar las capturas con los contadores del tablero.
 
 <details>
 <summary>Arte del bosque y de la viajera</summary>
@@ -79,9 +76,5 @@ Un integrante puede mostrar cómo se guarda una torre en una pila. Otro puede se
 El [santuario](web/img/santuario.png) y la [viajera](web/img/viajera.png) se prepararon con la herramienta integrada de generación de imágenes. El tablero, las plataformas, los discos y Ladrillo se dibujan en una cuadrícula de píxeles. Los cinco [escenarios de la campaña](web/img/pixel/) y la vista inicial del reino se dibujaron con la herramienta integrada de generación de imágenes. La indicación fue componer seis panoramas con siluetas sencillas, contornos escalonados, pocos tonos por objeto y fondos despejados para el tablero.
 
 El [mapa](web/img/pixel/mapa.png) se creó con la herramienta integrada de generación de imágenes. La ilustración muestra cinco islas conectadas por piedras bajo un cielo violeta con luna creciente. Cada isla lleva un hito de su capítulo.
-
-**Indicaciones de arte del santuario.** Santuario de piedra en un bosque esmeralda, con árboles antiguos, helechos, arcos en ruinas y luz dorada entre las hojas. Paisaje panorámico, píxeles escalonados y primer plano despejado para componer las torres durante la partida.
-
-**Indicaciones de arte de la viajera.** Tomar el perfil superior derecho de la referencia. Conservar su pose, el cabello corto, el ojo horizontal, la silueta de la capa y las piernas finas. Dar color al cabello en berenjena, a la capa en lavanda y a la bufanda en dorado. Usar fondo transparente.
 
 </details>
