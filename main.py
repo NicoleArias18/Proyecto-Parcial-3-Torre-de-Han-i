@@ -1,11 +1,10 @@
-# Cerebro coordinador. Une niveles, motor, historia e interfaz grafica.
-# Las reglas siguen en motor_juego.py; aqui solo se arranca la presentacion.
+# Encargada de arrancar el juego. No cambia las reglas: solo llama a interfaz.py.
 
 import interfaz
 
 
 def main():
-    # Abre el modo historia en el navegador (HTML/CSS pixel art)
+    # Encargada de abrir el servidor y el navegador.
     interfaz.iniciar()
 
 

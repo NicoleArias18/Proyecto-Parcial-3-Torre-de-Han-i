@@ -1,5 +1,8 @@
 "use strict";
 
+// Encargada del tablero, los clics y de hablar con interfaz.py (/api/...).
+// Pide dibujos a arte.js y pantallas de mapa/historia a campana.js.
+
 const app = document.querySelector("#app");
 const ventana = document.querySelector("#ventana");
 const nombres = {1:"Origen", 2:"Auxiliar", 3:"Destino"};
@@ -16,7 +19,6 @@ const seguro = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").rep
 const icono = (tipo,color) => `<img class="icono" alt="" draggable="false" src="${Arte.icono(tipo,color)}">`;
 const accion = (id, texto, clase="boton") => `<button class="${clase}" data-accion="${id}">${texto}</button>`;
 const num = n => String(n).padStart(2,"0");
-// Los botones de menú flotan sobre la imagen de cada pantalla.
 const herramientas = () => `<div class="herramientas"><button class="ayuda-top" data-accion="ayuda" aria-label="Cómo jugar"
   title="${estado.completados.includes(1)?"Cómo jugar":"Se desbloquea al restaurar el primer pilar"}" ${estado.completados.includes(1)?"":"disabled"}><i>${icono("ayuda")}</i><span>Cómo jugar</span></button>
   <button class="util" data-accion="ajustes" aria-label="Configuración" title="Configuración">⚙</button>
@@ -27,6 +29,7 @@ const superior = (titular, acciones="", extra="") => `<div class="superior">
   <div class="acciones-superior">${acciones}${herramientas()}</div></div>${extra}</div>`;
 
 function aviso(texto, error=false) {
+  // Encargada de mostrar un mensaje bajo el tablero.
   const el = document.querySelector("#instruccion");
   if(el) {
     el.querySelector("span").textContent = texto;
@@ -36,6 +39,7 @@ function aviso(texto, error=false) {
 }
 
 async function pedir(operacion, datos={}) {
+  // Encargada de mandar una acción a interfaz.py y volver a pintar.
   if(ocupado) return;
   ocupado=true;
   try {
@@ -48,10 +52,8 @@ async function pedir(operacion, datos={}) {
     pasoLocal=estado.paso;
     if(anterior?.nivel_actual!==estado.nivel_actual || operacion==="reiniciar") consejo=0;
     if(operacion==="mapa" || !anterior) seleccionMapa=estado.nivel_desbloqueado;
-    if(operacion==="mover" && !estado.error){
-      Sonido.tocar("movimiento");
-      if(estado.pantalla==="victoria" || estado.pantalla==="derrota") Sonido.tocar(estado.pantalla);
-    }else if(["historia","epilogo"].includes(estado.pantalla) && operacion!=="estado") Sonido.tocar("dialogo");
+    if(operacion==="mover" && !estado.error && estado.pantalla==="juego") Sonido.tocar("movimiento");
+    else if(["historia","epilogo"].includes(estado.pantalla) && operacion!=="estado") Sonido.tocar("dialogo");
     cerrarVentana();
     pintar();
     if(estado.mensaje) document.querySelector("#anuncio").textContent=estado.mensaje;
@@ -67,6 +69,7 @@ async function pedir(operacion, datos={}) {
 }
 
 function torre(id) {
+  // Encargada de dibujar un poste con sus discos.
   const pila=estado.torres[id], total=estado.datos.num_discos;
   const discos=pila.map((disco,i)=>`<img draggable="false" alt="" data-disco="${disco}"
     class="disco ${i===pila.length-1?"cima":""}"
@@ -79,6 +82,7 @@ function torre(id) {
 }
 
 function tablero(mundo) {
+  // Encargada de armar la escena del capítulo (fondo, torres y contador).
   const libres=estado.movimientos_restantes===null;
   return `<section class="tablero" aria-label="Tablero de Hanói">
     <div class="escena tema-${mundo.tema}" style="--paisaje:url('${mundo.fondo}');--cantidad:${estado.datos.num_discos}">
@@ -98,6 +102,7 @@ function tablero(mundo) {
 }
 
 function guia() {
+  // Encargada de mostrar el consejo de Ladrillo.
   return `<section class="dialogo panel" aria-label="Consejo de Ladrillo"><div class="retrato">${icono("ladrillo")}</div>
     <div class="texto-guia"><div class="hablante"><h2>Ladrillo</h2><span>Guía del reino</span></div>
     <p id="texto-guia">${seguro(consejo ? ayuda[consejo-1] : estado.guia)}</p></div>
@@ -109,6 +114,7 @@ function aventura() {
 }
 
 function pintar() {
+  // Encargada de elegir qué pantalla se ve: mapa, historia o tablero.
   const focoTorre=document.activeElement?.dataset.torre;
   cancelarArrastre();
   detenerEscritura();
@@ -121,6 +127,7 @@ function pintar() {
 }
 
 function mostrarVentana(tipo, contenido) {
+  // Encargada de abrir un recuadro (victoria, ayuda, ajustes...).
   cancelarArrastre();
   dialogoActual=tipo;
   ventana.innerHTML=contenido;
@@ -133,12 +140,15 @@ function cerrarVentana() {
 }
 const cerrar=()=>accion("cerrar","×","cerrar");
 function resultado() {
+  // Encargada de mostrar victoria o derrota y de tocar ese sonido.
   const gano=estado.pantalla==="victoria";
+  const primera=dialogoActual!=="resultado";
   const filas=Object.entries(estado.resumen).filter(([k])=>k!=="Mínimo teórico").map(([k,v])=>`<div><dt>${seguro(k)}</dt><dd>${seguro(v)}</dd></div>`).join("");
   mostrarVentana("resultado",`<div class="resultado"><span class="gran-emblema">${icono(gano?estado.mundos[estado.nivel_actual].tema:"ruinas")}</span>
     <p class="ceja">Capítulo ${romanos[estado.nivel_actual]}</p><h2 id="titulo-ventana">${gano?"¡Victoria!":"Derrota"}</h2>
     ${gano?`<dl class="resumen">${filas}</dl>`:"<p>El pilar se ha quedado sin luz. Puedes volver a intentarlo con todos los movimientos del capítulo.</p>"}
     ${gano?"":accion("reiniciar","Volver a intentar")}${accion("mapa","Volver al mapa",gano?"boton":"secundario")}</div>`);
+  if(primera) Sonido.tocar(gano?"victoria":"derrota");
 }
 function confirmar() {
   mostrarVentana("confirmacion",`${cerrar()}<div class="interior"><p class="ceja">${icono("reinicio")} Tablero</p>
@@ -147,6 +157,7 @@ function confirmar() {
 }
 
 document.addEventListener("click",e=>{
+  // Encargada de atender los botones con data-accion.
   const el=e.target.closest("[data-accion]");
   if(!el || ocupado) return;
   e.preventDefault();
@@ -163,8 +174,7 @@ document.addEventListener("click",e=>{
       if(!estado.completados.includes(1)) return;
       mostrarVentana("ayuda",`${cerrar()}<div class="interior"><div class="retrato">${icono("ladrillo")}</div><p class="ceja">Ladrillo · Guía del reino</p>
         <h2 id="titulo-ventana">Cómo jugar</h2><p>«¿Recuerdas nuestro primer pilar? Te cuento el truco otra vez».</p>
-        <ol>${ayuda.map(t=>"<li>"+t+"</li>").join("")}</ol><p>«Con el teclado, usa Tab para elegir un poste y Enter o Espacio para recoger y soltar. Escape cancela la selección».</p>
-        <p>«Desde las minas, vigila los movimientos que quedan. Con n discos, mi ruta más corta tiene 2ⁿ − 1 pasos».</p>${accion("cerrar","Entendido")}</div>`);Sonido.tocar("dialogo");break;
+        <ol>${ayuda.map(t=>"<li>"+t+"</li>").join("")}</ol>${accion("cerrar","Entendido")}</div>`);Sonido.tocar("dialogo");break;
     case "consejo":
       consejo=(consejo+1)%(ayuda.length+1);
       document.querySelector("#texto-guia").textContent=consejo?ayuda[consejo-1]:estado.guia;
@@ -189,8 +199,8 @@ ventana.addEventListener("cancel",e=>{
   if(dialogoActual==="resultado") e.preventDefault();else dialogoActual="";
 });
 
-// El fantasma sigue el puntero; los discos reales solo cambian al responder Python.
 function cancelarArrastre() {
+  // Encargada de devolver el disco al poste si sueltas mal o cancelas.
   if(!arrastre) return;
   arrastre.fantasma.remove();
   arrastre.disco.classList.remove("en-mano");
@@ -199,6 +209,7 @@ function cancelarArrastre() {
 }
 const torreEn = e => document.elementFromPoint(e.clientX,e.clientY)?.closest(".torre");
 app.addEventListener("pointerdown",e=>{
+  // Encargada de tomar el disco de arriba para arrastrarlo.
   if(ocupado || arrastre || e.button!==0 || estado?.pantalla!=="juego") return;
   const torre=e.target.closest(".torre");
   if(!torre) return;
@@ -232,6 +243,7 @@ app.addEventListener("pointermove",e=>{
   if(destino && destino.dataset.torre!==arrastre.origen) destino.classList.add("sobre");
 });
 app.addEventListener("pointerup",e=>{
+  // Encargada de soltar el disco y pedir el movimiento a Python.
   if(arrastre?.id!==e.pointerId) return;
   const destino=torreEn(e)?.dataset.torre, origen=arrastre.origen, disco=Number(arrastre.disco.dataset.disco);
   cancelarArrastre();
@@ -252,8 +264,8 @@ document.addEventListener("keydown",e=>{
     app.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
   }
 });
-// Enter, Espacio y las tecnologías de asistencia generan un clic sin puntero.
 app.addEventListener("click",e=>{
+  // Encargada del teclado: primer clic elige disco, segundo clic elige torre.
   const t=e.target.closest(".torre");
   if(!t || e.detail!==0 || ocupado || estado.pantalla!=="juego") return;
   const id=t.dataset.torre;
@@ -265,6 +277,7 @@ app.addEventListener("click",e=>{
   } else aviso("La torre está vacía. Elige una que tenga discos.",true);
 });
 function precargarImagen(ruta) {
+  // Encargada de cargar un fondo antes de quitar la pantalla de carga.
   return new Promise(resolver => {
     const img = new Image();
     img.onload = img.onerror = resolver;
@@ -273,6 +286,7 @@ function precargarImagen(ruta) {
 }
 
 async function iniciarJuego() {
+  // Encargada de cargar imágenes y el estado, y luego mostrar el mapa.
   const pantalla = document.querySelector("#pantalla-carga");
   if (!pantalla) {
     await pedir("estado");

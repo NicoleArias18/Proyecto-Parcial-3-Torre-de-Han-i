@@ -1,35 +1,41 @@
-# Empezamos con una torre vacia
+# Encargada de las torres: cada torre es una pila (el último disco que entra es el primero que sale).
+# motor_juego.py usa estas funciones para poner, quitar y mirar discos.
+
 def crear_pila():
-    return []   
+    # Encargada de devolver una torre vacía.
+    return []
+
 
 def is_empty(pila):
+    # Encargada de decir si la torre no tiene discos.
     return len(pila) == 0
 
-# Colocamos un disco en la parte de arriba de la torre y luego Saca el disco que esta hasta arriba, si la torre no esta vacia
 
-def push(pila,disco):
+def push(pila, disco):
+    # Encargada de colocar un disco arriba de la torre.
     pila.append(disco)
 
+
 def pop(pila):
+    # Encargada de sacar el disco de arriba. Si la torre está vacía, no hace nada.
     if is_empty(pila):
         return None
     return pila.pop()
 
 
-#Consulta de que disco esta arriba sin sacarlo
 def peek(pila):
+    # Encargada de mirar el disco de arriba sin quitarlo. Vacía = no hay disco.
     if is_empty(pila):
         return None
     return pila[-1]
 
-#Cuenta cuantos discos tiene la torre en ese momento
+
 def size(pila):
+    # Encargada de contar cuántos discos hay en la torre.
     return len(pila)
 
 
-
-#BLOQUE DE PRUEBA 
-
+# Prueba rápida: python pila.py
 if __name__ == "__main__":
     torre_prueba = crear_pila()
     push(torre_prueba, 3)

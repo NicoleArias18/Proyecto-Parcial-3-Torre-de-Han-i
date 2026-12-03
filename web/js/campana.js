@@ -1,31 +1,51 @@
 "use strict";
 
-// Los efectos se sintetizan localmente y el navegador conserva la preferencia.
+// Encargada del mapa, los diálogos, el sonido y la pantalla completa.
+// juego.js llama a estas funciones para pintar y para tocar efectos.
+
 const Sonido = (() => {
+  // Encargada de los beeps del juego. El navegador recuerda si el sonido está apagado.
   let contexto, activo=true;
   try { activo=localStorage.getItem("pilares-sonido")!=="no"; } catch {}
-  const notas={boton:[380],dialogo:[610,760],movimiento:[310,470],victoria:[392,494,587,784],derrota:[330,277,220,165]};
+  const efectos={
+    boton:{notas:[380],dur:0.07,paso:0.07,vol:0.05},
+    dialogo:{notas:[610,760],dur:0.05,paso:0.05,vol:0.04},
+    movimiento:{notas:[310,470],dur:0.11,paso:0.11,vol:0.045},
+    victoria:{notas:[392,494,587,784],dur:0.18,paso:0.16,vol:0.055},
+    derrota:{notas:[392,311,247,185],dur:0.36,paso:0.34,vol:0.08},
+  };
   function preparar(){
-    if(!activo) return;
+    // Encargada de despertar el audio (el navegador lo pide después de un clic).
+    if(!activo) return Promise.resolve();
     try {
       contexto ||= new AudioContext();
-      if(contexto.state==="suspended") contexto.resume().catch(()=>{});
-    } catch {}
+      if(contexto.state==="suspended") return contexto.resume().catch(()=>{});
+    } catch { return Promise.resolve(); }
+    return Promise.resolve();
   }
-  function tocar(tipo){
-    if(!activo || !contexto || contexto.state!=="running") return;
-    const duracion=tipo==="dialogo"?.045:tipo==="boton"?.055:.105;
-    notas[tipo].forEach((hz,i)=>{
-      const osc=contexto.createOscillator(), vol=contexto.createGain(), t=contexto.currentTime+i*duracion;
-      osc.type=tipo==="derrota"?"triangle":"square";osc.frequency.value=hz;
-      vol.gain.setValueAtTime(.0001,t);vol.gain.exponentialRampToValueAtTime(.035,t+.008);
-      vol.gain.exponentialRampToValueAtTime(.0001,t+duracion);
-      osc.connect(vol);vol.connect(contexto.destination);osc.start(t);osc.stop(t+duracion+.005);
+  function emitir(tipo){
+    // Encargada de tocar las notas. Si el tipo no existe, no suena.
+    const fx=efectos[tipo];
+    if(!activo || !fx || !contexto || contexto.state!=="running") return;
+    fx.notas.forEach((hz,i)=>{
+      const osc=contexto.createOscillator(), vol=contexto.createGain();
+      const t=contexto.currentTime+i*fx.paso;
+      osc.type="square";
+      osc.frequency.setValueAtTime(hz,t);
+      vol.gain.setValueAtTime(0,t);
+      vol.gain.linearRampToValueAtTime(fx.vol,t+0.02);
+      vol.gain.setValueAtTime(fx.vol,t+fx.dur*0.55);
+      vol.gain.linearRampToValueAtTime(0,t+fx.dur);
+      osc.connect(vol);vol.connect(contexto.destination);
+      osc.start(t);osc.stop(t+fx.dur+0.02);
       osc.onended=()=>{osc.disconnect();vol.disconnect();};
     });
   }
-  // Blips cortos de voz: Ladrillo suena grave y la viajera más aguda.
+  function tocar(tipo){
+    preparar().then(()=>emitir(tipo));
+  }
   function blip(voz){
+    // Encargada del titileo de voz: Ladrillo grave, viajera aguda.
     if(!activo||!contexto||contexto.state!=="running") return;
     const base=voz==="ladrillo"?150:300;
     const osc=contexto.createOscillator(), vol=contexto.createGain(), t=contexto.currentTime;
@@ -36,6 +56,7 @@ const Sonido = (() => {
     osc.onended=()=>{osc.disconnect();vol.disconnect();};
   }
   function alternar(){
+    // Encargada de encender o apagar el sonido y guardarlo.
     activo=!activo;
     try{localStorage.setItem("pilares-sonido",activo?"si":"no");}catch{}
     if(activo) preparar(); else if(contexto) contexto.suspend().catch(()=>{});
@@ -52,8 +73,8 @@ function completarEscritura(){
   escritura.nodo.textContent=escritura.texto;
   detenerEscritura();return true;
 }
-// Escribe la línea letra a letra y acompaña cada sílaba con un blip de voz.
 function escribirLinea(texto,voz){
+  // Encargada de mostrar el diálogo letra a letra.
   detenerEscritura();
   const nodo=document.querySelector("#linea-texto");
   document.querySelector("#anuncio").textContent=texto;
@@ -67,6 +88,7 @@ function escribirLinea(texto,voz){
   },26)};
 }
 function pintarMapa(){
+  // Encargada de dibujar el mapa y dejar elegir un pilar.
   const n=seleccionMapa,m=estado.mundos[n],completos=estado.completados.length;
   const nodos=Object.entries(estado.mundos).map(([id,mundo])=>{
     const k=Number(id),cerrado=k>estado.nivel_desbloqueado;
@@ -93,6 +115,7 @@ function pintarMapa(){
 }
 
 function pintarHistoria(){
+  // Encargada de dibujar la conversación con Ladrillo o la viajera.
   const paso=Math.min(pasoLocal,estado.paso);
   const [persona,texto,fondo]=estado.dialogos[paso], piedra=persona==="Ladrillo";
   const fin=paso===estado.dialogos.length-1, epilogo=estado.pantalla==="epilogo";
@@ -110,9 +133,11 @@ function pintarHistoria(){
   escribirLinea(texto,piedra?"ladrillo":"viajera");
 }
 function ajustes(){
+  // Encargada de mostrar el recuadro de sonido.
   mostrarVentana("ajustes",`${cerrar()}<div class="interior"><h2 id="titulo-ventana">Configuración</h2><div class="fila-ajuste"><span>Efectos de sonido</span><button class="secundario" role="switch" aria-checked="${Sonido.activo}" data-accion="sonido">${Sonido.activo?"Activados":"Desactivados"}</button></div></div>`);
 }
 async function pantallaCompleta(){
+  // Encargada de pedir pantalla completa. Si el visor no deja, avisa.
   try{
     if(document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();

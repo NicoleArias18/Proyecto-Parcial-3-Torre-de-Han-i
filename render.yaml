@@ -1,3 +1,4 @@
+# Encargada de decirle a Render cómo publicar el juego (arranca main.py).
 services:
   - type: web
     name: pilares-del-reino

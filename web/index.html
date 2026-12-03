@@ -7,12 +7,15 @@
   <title>Pilares del Reino · Torre de Hanói</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="/fuentes/pilar.ttf" as="font" type="font/ttf" crossorigin>
+  <!-- Encargada de los colores y el tamaño de cada pantalla. -->
   <link rel="stylesheet" href="/css/estilo.css">
+  <!-- Orden: primero dibujos, luego mapa/sonido, al final el tablero. -->
   <script defer src="/js/arte.js"></script>
   <script defer src="/js/campana.js"></script>
   <script defer src="/js/juego.js"></script>
 </head>
 <body>
+  <!-- Encargada de mostrarse mientras se cargan fondos e historia. -->
   <div id="pantalla-carga" class="pantalla-carga" role="status" aria-label="Cargando Pilares del Reino">
     <div class="carga-fondo" aria-hidden="true"></div>
     <div class="carga-caja">
@@ -31,7 +34,9 @@
     </div>
     <p class="carga-pie">Pilares del Reino · Edición Web</p>
   </div>
+  <!-- Encargada de mostrar mapa, historia o tablero (juego.js la rellena). -->
   <main id="app"><p class="cargando">Abriendo el reino…</p></main>
+  <!-- Encargada de los recuadros: victoria, derrota, ayuda y ajustes. -->
   <dialog id="ventana" aria-labelledby="titulo-ventana"></dialog>
   <div id="anuncio" class="sr-only" role="status" aria-live="polite"></div>
 </body>

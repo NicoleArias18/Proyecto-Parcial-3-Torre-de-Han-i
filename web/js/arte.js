@@ -1,14 +1,14 @@
-/* Sprites de la interfaz y del tablero dibujados en una cuadrícula de píxeles.
-   Se generan una sola vez por material y tamaño. El dibujo nunca modifica el juego. */
+/* Encargada de dibujar iconos, bases y discos. juego.js y campana.js piden las imágenes.
+   No mueve discos ni cambia reglas: solo pinta. */
 const Arte = (() => {
   const cache = new Map();
   const tinta = "#211c30";
   function lienzo(ancho, alto, dibujar) {
+    // Encargada de crear un dibujo pequeño y devolverlo como imagen.
     const c = document.createElement("canvas");
     c.width = ancho; c.height = alto;
     const ctx = c.getContext("2d");
     const rect = (x,y,w,h,color) => { ctx.fillStyle = color; ctx.fillRect(x,y,w,h); };
-    // Relleno por filas para que las diagonales conserven bordes escalonados.
     function pol(puntos, color) {
       for (let y=0; y<alto; y++) {
         const cruces = [];
@@ -27,14 +27,8 @@ const Arte = (() => {
     dibujar(rect,pol);
     return c.toDataURL();
   }
+  // Retratos de cada mundo y de Ladrillo (cuadrícula de 24).
   const dibujos = {
-    gema(r,p) {
-      p([[12,0],[20,7],[20,15],[12,24],[3,15],[3,7]],"#4d376b");
-      p([[12,1],[18,8],[12,21],[5,9]],"#b298ff");
-      p([[12,2],[10,9],[5,9]],"#f5e0ff"); p([[12,2],[17,8],[10,9]],"#d9beff");
-      p([[5,9],[10,9],[12,21]],"#9277eb");p([[10,9],[18,8],[12,21]],"#7354be");
-      r(3,16,2,2,"#f1c875");r(20,5,2,2,"#fff0a6");
-    },
     bosque(r,p) {
       p([[3,22],[6,14],[7,9],[12,5],[21,2],[22,9],[19,16],[13,20],[7,20]],"#396940");
       p([[6,17],[8,10],[14,5],[21,3],[19,10],[13,16]],"#c2e787");
@@ -75,25 +69,26 @@ const Arte = (() => {
       p([[10,7],[7,6],[6,3],[9,3],[11,6]],"#8eaf57");p([[10,6],[12,2],[16,1],[15,4],[12,6]],"#afd478");
     },
   };
+  // Iconos chicos: # es un píxel pintado y . es hueco.
   const mascaras = {
     libro:["................",".######..######.",".#....####....#.",".#.....##.....#.",".#.....##.....#.",".#.....##.....#.",".#.....##.....#.",".#.....##.....#.",".#.....##.....#.",".######..######.","......####......"],
-    espada:["............###.","...........####.","..........####..",".........####...","........####....",".......####.....","...#..####......","...#####........","....###.........","...#####........","..###..##.......",".###............","..#............."],
     mapa:["...............",".####...####...",".#..####...###.",".#..#..#..#..#.",".#..#..#..#..#.",".#..#..#..#..#.",".#..#..#..#..#.",".###...####..#.","...####...####."],
     candado:["....####....","...##..##...","...#....#...","...#....#...","..########..","..###..###..","..###..###..","..########.."],
     reinicio:["....#####...","..##.....##.",".##.......#.",".#..........","####........",".##.........","..........#.","..#......##.","...######..."],
     flecha:["....##....",".....##...","......##..",".########.","......##..",".....##...","....##...."],
     brillo:["....#....","....#....","...###...","..#####..","#########","..#####..","...###...","....#....","....#...."],
     ayuda:["...####...","..#....#..",".......#..","......#...",".....#....","....#.....","....#.....","..........","....#....."],
-    ajustes:["...##......","###########","...##......",".......##..","###########",".......##.."],
     marca:[".........##","........##.","..#....##..","..##..##...","...####....","....##....."],
     mano:[".....##.....","....#..#....","....#..#....","....#..###..","....#..#..##","..###......#",".#..#......#","..#........#","...#......#.","....#.....#.",".....#####.."],
   };
   function icono(tipo, color="#c0afdf") {
+    // Encargada de entregar el retrato o el icono pedido. Si no existe el tipo, no dibuja.
     const id=tipo+color;
     if (!cache.has(id)) {
       if(dibujos[tipo]) cache.set(id,lienzo(24,24,dibujos[tipo]));
       else {
         const m=mascaras[tipo];
+        if(!m) return "";
         cache.set(id,lienzo(16,16,r=>m.forEach((fila,y)=>[...fila].forEach((v,x)=>{
           if(v==="#") r(x+Math.floor((16-fila.length)/2),y+Math.floor((16-m.length)/2),1,1,color);
         }))));
@@ -101,6 +96,7 @@ const Arte = (() => {
     }
     return cache.get(id);
   }
+  // Paleta de cada mundo para pintar la base de las torres.
   const materiales = {
     bosque:["#9aba62","#699646","#526d40","#b09263","#96764e","#715a43","#514637"],
     minas:["#c1a7f3","#9b7bd2","#685684","#8e82b4","#73668d","#544969","#413d5a"],
@@ -109,8 +105,10 @@ const Arte = (() => {
     final:["#fee098","#efbc69","#b39557","#cbab80","#ab825b","#86664b","#665340"],
   };
   function plataforma(tema) {
+    // Encargada de pintar la base de piedra según el capítulo.
     const id="plataforma"+tema;
     if(cache.has(id)) return cache.get(id);
+    if(!materiales[tema]) return "";
     const [luz,verde,musgo,claro,roca,sombra,oscuro]=materiales[tema];
     const url=lienzo(102,33,(r,p)=>{
       p([[1,6],[7,2],[96,2],[101,6],[99,15],[94,16],[92,22],[86,23],[83,27],[70,27],[66,30],[51,31],[47,29],[33,29],[30,27],[20,26],[16,22],[9,21],[7,17],[3,16]],tinta);
@@ -132,6 +130,7 @@ const Arte = (() => {
     });
     cache.set(id,url);return url;
   }
+  // Un color distinto por tamaño de disco.
   const piedras=[
     ["#ead3ff","#c391ec","#9457b7"],["#c8faf6","#73ccda","#4396aa"],
     ["#ffde9a","#f2b854","#c7843e"],["#ceeca1","#9cc776","#678f56"],
@@ -139,8 +138,10 @@ const Arte = (() => {
     ["#ead7a7","#d3b979","#ad884f"],["#f8c8de","#d893bc","#a86394"],
   ];
   function disco(tamano,total) {
+    // Encargada de pintar un disco. El más grande es el más ancho.
     const id="disco"+tamano+"-"+total;
     if(cache.has(id)) return cache.get(id);
+    if(!piedras[tamano-1] || total<1) return "";
     const w=Math.round(30+57*tamano/total);
     const [luz,base,sombra]=piedras[tamano-1];
     const url=lienzo(w,11,(r,p)=>{
@@ -151,5 +152,6 @@ const Arte = (() => {
     });
     cache.set(id,url);return url;
   }
+  // Lo que el resto de la web puede pedir: icono, plataforma y disco.
   return {icono, plataforma, disco};
 })();
