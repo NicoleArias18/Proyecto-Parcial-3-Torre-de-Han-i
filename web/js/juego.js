@@ -13,7 +13,7 @@ const ayuda = [
   "Un disco puede descansar en una torre vacía o sobre otro disco más grande.",
   "Reúne todos los discos en el poste derecho. Puedes usar el poste del centro como apoyo.",
 ];
-let estado, ocupado = false, arrastre, origenTeclado, consejo = 0;
+let estado, ocupado = false, arrastre, origenTeclado;
 let dialogoActual = "";
 const seguro = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const icono = (tipo,color) => `<img class="icono" alt="" draggable="false" src="${Arte.icono(tipo,color)}">`;
@@ -50,7 +50,6 @@ async function pedir(operacion, datos={}) {
     const anterior = estado;
     estado=await resp.json();
     pasoLocal=estado.paso;
-    if(anterior?.nivel_actual!==estado.nivel_actual || operacion==="reiniciar") consejo=0;
     if(operacion==="mapa" || !anterior) seleccionMapa=estado.nivel_desbloqueado;
     if(operacion==="mover" && !estado.error && estado.pantalla==="juego") Sonido.tocar("movimiento");
     else if(["historia","epilogo"].includes(estado.pantalla) && operacion!=="estado") Sonido.tocar("dialogo");
@@ -101,16 +100,8 @@ function tablero(mundo) {
   </section>`;
 }
 
-function guia() {
-  // Encargada de mostrar el consejo de Ladrillo.
-  return `<section class="dialogo panel" aria-label="Consejo de Ladrillo"><div class="retrato">${icono("ladrillo")}</div>
-    <div class="texto-guia"><div class="hablante"><h2>Ladrillo</h2><span>Guía del reino</span></div>
-    <p id="texto-guia">${seguro(consejo ? ayuda[consejo-1] : estado.guia)}</p></div>
-    <button class="pasar" data-accion="consejo" title="Siguiente consejo" aria-label="Siguiente consejo">▸</button></section>`;
-}
-
 function aventura() {
-  app.innerHTML=`<div class="principal">${tablero(estado.mundos[estado.nivel_actual])}${guia()}</div>`;
+  app.innerHTML=`<div class="principal">${tablero(estado.mundos[estado.nivel_actual])}</div>`;
 }
 
 function pintar() {
@@ -175,10 +166,6 @@ document.addEventListener("click",e=>{
       mostrarVentana("ayuda",`${cerrar()}<div class="interior"><div class="retrato">${icono("ladrillo")}</div><p class="ceja">Ladrillo · Guía del reino</p>
         <h2 id="titulo-ventana">Cómo jugar</h2><p>«¿Recuerdas nuestro primer pilar? Te cuento el truco otra vez».</p>
         <ol>${ayuda.map(t=>"<li>"+t+"</li>").join("")}</ol>${accion("cerrar","Entendido")}</div>`);Sonido.tocar("dialogo");break;
-    case "consejo":
-      consejo=(consejo+1)%(ayuda.length+1);
-      document.querySelector("#texto-guia").textContent=consejo?ayuda[consejo-1]:estado.guia;
-      document.querySelector("#anuncio").textContent=document.querySelector("#texto-guia").textContent;break;
     case "preguntar-reinicio": confirmar();break;
     case "anterior":
       if(!completarEscritura() && pasoLocal>0) {pasoLocal--;pintarHistoria();}

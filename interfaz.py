@@ -50,7 +50,6 @@ class Sesion:
             "torres": {k: list(v) for k, v in self.juego.torres.items()},
             "movimientos_realizados": self.juego.movimientos_realizados,
             "movimientos_restantes": self.juego.movimientos_restantes,
-            "guia": historia.GUIAS[self.nivel_actual],
         }
 
     def avisar(self, mensaje):

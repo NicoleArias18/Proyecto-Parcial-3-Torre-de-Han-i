@@ -10,15 +10,6 @@ MUNDOS = {
     5: {"titulo": "Pilares Restaurados", "tema": "final", "fondo": "/img/pixel/fondo_final.png"},
 }
 
-# Texto de Ladrillo debajo del tablero, uno por capítulo.
-GUIAS = {
-    1: "¿Ves la estrella de la derecha? Allí levantaremos el pilar. Usa el poste del centro para guardar los discos pequeños mientras mueves los grandes.",
-    2: "¿Oyes el eco? Cada movimiento enciende una veta de cristal. Vigila cuántos te quedan antes de mover el disco más grande.",
-    3: "Desde aquí se ve mi casa entre las nubes. Deja espacio en el destino para el disco más grande.",
-    4: "Esas grietas llegaban hasta mi aldea. Usa el pilar auxiliar para levantar y guardar una torre pequeña.",
-    5: "¡Ya escucho a mi gente! Un último pilar y podremos volver a casa. Te acompaño hasta el último disco.",
-}
-
 
 class Historia:
     # Encargada de recordar qué pilares ya se restauraron.
